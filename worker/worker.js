@@ -777,7 +777,28 @@ const SITE = {
   "wa": "17828026280",
   "waLabel": "+1 782-802-6280",
   "cur": "NOK",
-  "manual": true
+  "map": {
+    "81": 9,
+    "162": 18,
+    "243": 27,
+    "261": 29,
+    "324": 36,
+    "351": 39,
+    "405": 45,
+    "441": 49,
+    "450": 50,
+    "621": 69,
+    "675": 75,
+    "801": 89,
+    "891": 99,
+    "945": 105,
+    "1080": 120,
+    "1215": 135,
+    "1260": 140,
+    "1575": 175,
+    "1620": 180,
+    "2025": 225
+  }
 };
 const HEADER_PNG = null;
 
@@ -786,7 +807,7 @@ const HEADER_PNG = null;
 // Static sites load /invoice.js instead, which does that POST after a successful EmailJS order send.
 // Needs SITE (brand, contacts, lang, cur, map, manual) defined above it and env.RESEND_KEY.
 // The payment link (full URL, LINKS below) is picked by the order's amount only: USD and EUR amounts use the same links,
-// SITE.map turns another currency's price into the USD price first (GBP on mojo4k.uk).
+// SITE.map matches published NOK prices to the shared USD keys in LINKS and CARD_LINKS.
 // The client's email shows the price in the site's own currency (SITE.cur).
 // Unknown amount → the client gets nothing and the site inbox gets a notice instead.
 // SITE.manual → the client gets nothing and the site inbox gets the order to invoice by hand.
@@ -978,8 +999,8 @@ function parsePlan(plan) {
   const nok = s.match(/(?:\bkr\.?|\bNOK)\s*(\d[\d.,]*)|(\d[\d.,]*)\s*(?:kr\b|NOK\b)/i);
   if (sym) { amount = num(sym[2] || sym[3]); cur = CUR[(sym[1] || sym[4]).toLowerCase()]; }
   else if (nok) { amount = num(nok[1] || nok[2]); cur = "NOK"; }
-  cur = SITE.cur || cur || "USD";
-  const usd = amount == null ? null : SITE.map ? SITE.map[amount] ?? null : cur === "NOK" ? null : amount;
+  const usd = cur === SITE.cur ? SITE.map[amount] ?? null : null;
+  cur = SITE.cur;
   const year = /(?:^|[^\d])(?:1|one|un|ein|ett)\s*(?:years?|an|ans|année|jahr|år)(?![a-zà-ÿ])/i.test(s);
   const m = s.match(/(\d+)\s*(?:months?|mois|monate?|måned(?:er)?|maaned(?:er)?)(?![a-zà-ÿ])/i) || s.match(/(?:^|[^\w])(\d+)m(?![a-zà-ÿ\d])/i);
   const months = m ? Number(m[1]) : year ? 12 : null;
